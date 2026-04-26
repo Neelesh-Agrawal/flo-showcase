@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flo — Deep work, finally.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --cream: #F7F3EC;
+  --cream2: #EDE8DF;
+  --cream3: #E4DDD1;
+  --ink: #1C1916;
+  --ink2: #2E2A26;
+  --muted: #8C8075;
+  --orange: #E85D26;
+  --orange-dim: rgba(232,93,38,0.1);
+  --border: rgba(28,25,22,0.1);
+  --border2: rgba(28,25,22,0.06);
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Lora', serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Paper texture */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:999;
+}
+
+/* Cursor */
+.cursor{
+  width:8px;height:8px;
+  background:var(--orange);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width 0.25s,height 0.25s,background 0.2s;
+}
+.cursor-ring{
+  width:32px;height:32px;
+  border:1px solid var(--orange);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9998;
+  transform:translate(-50%,-50%);
+  opacity:0.4;
+  transition:width 0.3s,height 0.3s,opacity 0.3s;
+}
+.cursor.big{width:14px;height:14px;}
+.cursor-ring.big{width:48px;height:48px;opacity:0.2;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 3.5rem;
+  background:rgba(247,243,236,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+
+.nav-logo{
+  font-family:var(--font-display);
+  font-size:24px;font-weight:700;
+  font-style:italic;
+  color:var(--ink);
+  text-decoration:none;
+  letter-spacing:-0.01em;
+}
+.nav-logo span{color:var(--orange);}
+
+.nav-links{display:flex;align-items:center;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-family:var(--font-mono);
+  font-size:11px;color:var(--muted);
+  text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--ink);}
+
+.nav-cta{
+  background:var(--orange) !important;
+  color:#fff !important;
+  padding:9px 22px;
+  border-radius:100px;
+  font-size:12px !important;
+  font-weight:500;
+  letter-spacing:0.06em !important;
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.nav-cta:hover{transform:translateY(-2px) !important;box-shadow:0 8px 20px rgba(232,93,38,0.3) !important;}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  padding:9rem 3.5rem 6rem;
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:5rem;
+  align-items:center;
+  position:relative;
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+}
+
+/* Decorative circle */
+.hero-circle{
+  position:absolute;
+  top:-200px;right:-200px;
+  width:600px;height:600px;
+  border-radius:50%;
+  border:1px solid var(--border2);
+  pointer-events:none;
+}
+.hero-circle2{
+  position:absolute;
+  top:-100px;right:-100px;
+  width:400px;height:400px;
+  border-radius:50%;
+  border:1px solid var(--border);
+  pointer-events:none;
+}
+
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:11px;
+  color:var(--orange);letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:2rem;
+}
+.hero-tag::before{
+  content:'';width:20px;height:1px;
+  background:var(--orange);
+}
+
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(60px,7vw,100px);
+  font-weight:900;
+  line-height:1.02;
+  letter-spacing:-0.02em;
+  margin-bottom:1.75rem;
+  color:var(--ink);
+}
+.hero-title em{
+  font-style:italic;
+  color:var(--orange);
+}
+
+.hero-desc{
+  font-size:17px;
+  line-height:1.85;
+  color:var(--muted);
+  max-width:400px;
+  margin-bottom:3rem;
+  font-weight:400;
+}
+
+.hero-actions{display:flex;align-items:center;gap:2rem;}
+
+.btn-orange{
+  background:var(--orange);
+  color:#fff;border:none;
+  padding:14px 32px;
+  font-family:var(--font-mono);
+  font-size:12px;font-weight:500;
+  letter-spacing:0.1em;text-transform:uppercase;
+  cursor:none;border-radius:100px;
+  text-decoration:none;display:inline-block;
+  transition:transform 0.15s,box-shadow 0.2s;
+}
+.btn-orange:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(232,93,38,0.35);}
+
+.btn-text{
+  font-family:var(--font-mono);
+  font-size:11px;color:var(--muted);
+  text-decoration:none;letter-spacing:0.08em;
+  border-bottom:1px solid var(--border);
+  padding-bottom:2px;
+  transition:color 0.2s,border-color 0.2s;
+}
+.btn-text:hover{color:var(--orange);border-color:var(--orange);}
+
+.hero-footnote{
+  margin-top:3.5rem;
+  padding-top:2.5rem;
+  border-top:1px solid var(--border);
+  display:flex;gap:3rem;
+}
+.fn-num{
+  font-family:var(--font-display);
+  font-size:32px;font-weight:700;
+  color:var(--ink);line-height:1;
+}
+.fn-label{
+  font-family:var(--font-mono);font-size:10px;
+  color:var(--muted);letter-spacing:0.08em;
+  text-transform:uppercase;margin-top:4px;
+}
+
+/* PHONE */
+.hero-right{
+  display:flex;justify-content:center;align-items:center;
+  position:relative;
+}
+
+.phone-scene{
+  position:relative;
+  animation:drift 6s ease-in-out infinite;
+}
+@keyframes drift{
+  0%,100%{transform:translateY(0) rotate(1.5deg);}
+  50%{transform:translateY(-16px) rotate(1.5deg);}
+}
+
+.phone{
+  width:270px;
+  background:#FAF7F2;
+  border-radius:48px;
+  border:1.5px solid rgba(28,25,22,0.15);
+  overflow:hidden;
+  box-shadow:
+    0 0 0 8px rgba(28,25,22,0.04),
+    0 48px 80px rgba(28,25,22,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+  position:relative;z-index:2;
+}
+
+.phone-notch{
+  width:90px;height:26px;
+  background:var(--cream2);
+  border-radius:0 0 18px 18px;
+  margin:0 auto;
+}
+
+.phone-screen{padding:4px 16px 28px;}
+
+/* App UI */
+.app-status{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0 12px;
+}
+.app-time-small{
+  font-family:var(--font-mono);font-size:10px;
+  color:var(--muted);letter-spacing:0.06em;
+}
+
+.session-label{
+  font-family:var(--font-mono);font-size:9px;
+  color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;
+  text-align:center;margin-bottom:8px;
+}
+
+/* Timer ring */
+.timer-ring-wrap{
+  display:flex;justify-content:center;margin-bottom:16px;
+  position:relative;
+}
+.timer-ring-wrap svg{width:140px;height:140px;}
+.timer-center{
+  position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;
+}
+.timer-num{
+  font-family:var(--font-display);
+  font-size:28px;font-weight:700;
+  color:var(--ink);line-height:1;
+}
+.timer-sub{
+  font-family:var(--font-mono);font-size:8px;
+  color:var(--muted);letter-spacing:0.08em;
+  text-transform:uppercase;margin-top:2px;
+}
+
+.session-type{
+  background:var(--orange-dim);
+  border-radius:8px;padding:8px 12px;
+  margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.session-type-label{
+  font-family:var(--font-display);font-size:13px;font-weight:600;
+  color:var(--ink);
+}
+.session-type-badge{
+  font-family:var(--font-mono);font-size:8px;
+  color:var(--orange);letter-spacing:0.08em;
+  text-transform:uppercase;
+}
+
+.app-btn-row{
+  display:flex;gap:8px;margin-bottom:12px;
+}
+.app-btn{
+  flex:1;padding:10px;
+  border-radius:10px;
+  font-family:var(--font-mono);font-size:9px;
+  letter-spacing:0.08em;text-transform:uppercase;
+  text-align:center;
+}
+.app-btn.primary{background:var(--orange);color:#fff;}
+.app-btn.secondary{background:var(--cream2);color:var(--muted);}
+
+.recent-sessions{
+  border-top:1px solid var(--border);padding-top:10px;
+}
+.rs-label{
+  font-family:var(--font-mono);font-size:8px;
+  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;
+}
+.rs-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:6px;
+}
+.rs-title{font-size:10px;color:var(--ink);}
+.rs-dur{
+  font-family:var(--font-mono);font-size:9px;
+  color:var(--orange);
+}
+
+/* Background phone */
+.phone-bg{
+  position:absolute;
+  left:-70px;top:50px;
+  width:200px;
+  background:#FAF7F2;
+  border-radius:36px;
+  border:1px solid rgba(28,25,22,0.1);
+  overflow:hidden;
+  opacity:0.55;
+  transform:rotate(-5deg);
+  z-index:1;
+  box-shadow:0 20px 40px rgba(28,25,22,0.12);
+}
+.phone-bg-notch{width:70px;height:20px;background:var(--cream2);border-radius:0 0 12px 12px;margin:0 auto;}
+.phone-bg-screen{padding:10px 12px 18px;}
+
+/* MARQUEE */
+.marquee-wrap{
+  overflow:hidden;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:0.9rem 0;
+  background:var(--ink);
+}
+.marquee-track{
+  display:flex;gap:3rem;
+  animation:marquee 22s linear infinite;
+  white-space:nowrap;
+}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.marquee-item{
+  font-family:var(--font-display);
+  font-size:20px;font-style:italic;
+  color:var(--cream);opacity:0.6;flex-shrink:0;
+  letter-spacing:0.01em;
+}
+.marquee-item span{color:var(--orange);opacity:1;font-style:normal;}
+
+/* SECTION BASE */
+.section{padding:6.5rem 3.5rem;border-bottom:1px solid var(--border);}
+
+.section-tag{
+  font-family:var(--font-mono);font-size:11px;
+  color:var(--orange);letter-spacing:0.14em;text-transform:uppercase;
+  margin-bottom:1rem;display:flex;align-items:center;gap:12px;
+}
+.section-tag::before{content:'';width:20px;height:1px;background:var(--orange);}
+
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(44px,5.5vw,72px);
+  font-weight:700;line-height:1.05;
+  letter-spacing:-0.02em;margin-bottom:4rem;
+}
+.section-title em{font-style:italic;color:var(--orange);}
+
+/* SCREENS */
+.screens-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;
+}
+.screen-card{
+  border:1px solid var(--border);
+  border-radius:20px;overflow:hidden;
+  background:#fff;
+  transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+}
+.screen-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 24px 60px rgba(28,25,22,0.12);
+  border-color:rgba(232,93,38,0.3);
+}
+.screen-preview{
+  height:240px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--cream2);
+  padding:24px;
+  position:relative;overflow:hidden;
+}
+.screen-preview::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 60%,rgba(232,93,38,0.04));
+}
+.screen-info{
+  padding:1.5rem;
+  border-top:1px solid var(--border);
+  background:#fff;
+}
+.screen-name{
+  font-family:var(--font-display);font-size:20px;font-weight:700;
+  color:var(--ink);letter-spacing:-0.01em;margin-bottom:0.4rem;
+}
+.screen-name em{font-style:italic;color:var(--orange);}
+.screen-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+
+/* Mini phone for cards */
+.card-phone{
+  width:100px;
+  background:#FAF7F2;
+  border-radius:20px;
+  border:1px solid rgba(28,25,22,0.12);
+  overflow:hidden;
+  box-shadow:0 16px 40px rgba(28,25,22,0.15);
+}
+.card-notch{width:40px;height:11px;background:var(--cream2);border-radius:0 0 8px 8px;margin:0 auto;}
+.card-screen{padding:8px 10px 12px;}
+
+/* PHILOSOPHY */
+.philosophy-section{
+  padding:6.5rem 3.5rem;
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6rem;
+  align-items:start;
+}
+.philosophy-left .section-title{margin-bottom:0;}
+.philosophy-list{list-style:none;}
+.philosophy-item{
+  border-top:1px solid var(--border);
+  padding:2rem 0;
+  display:grid;grid-template-columns:40px 1fr;gap:1.5rem;align-items:start;
+}
+.philosophy-item:last-child{border-bottom:1px solid var(--border);}
+.ph-num{
+  font-family:var(--font-mono);font-size:11px;
+  color:var(--orange);letter-spacing:0.06em;
+  padding-top:4px;
+}
+.ph-title{
+  font-family:var(--font-display);font-size:20px;font-weight:600;
+  color:var(--ink);margin-bottom:0.5rem;letter-spacing:-0.01em;
+}
+.ph-desc{font-size:14px;color:var(--muted);line-height:1.8;}
+
+/* REVIEWS */
+.reviews-section{padding:6.5rem 3.5rem;border-bottom:1px solid var(--border);}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.review-card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:16px;padding:2rem;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.review-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(28,25,22,0.08);}
+.review-stars{
+  font-size:14px;letter-spacing:2px;
+  margin-bottom:1rem;
+  color:var(--orange);
+}
+.review-text{
+  font-size:15px;line-height:1.8;color:var(--ink2);
+  font-style:italic;margin-bottom:1.5rem;
+}
+.review-author{display:flex;align-items:center;gap:10px;}
+.review-avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:14px;font-weight:700;
+  color:#fff;flex-shrink:0;
+}
+.review-name{font-size:13px;font-weight:500;color:var(--ink);}
+.review-role{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;}
+
+/* CTA */
+.cta-section{
+  padding:8rem 3.5rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;
+  position:relative;overflow:hidden;
+}
+.cta-bg-text{
+  position:absolute;
+  bottom:-60px;left:-20px;
+  font-family:var(--font-display);
+  font-size:22vw;font-weight:900;font-style:italic;
+  color:rgba(28,25,22,0.03);
+  pointer-events:none;white-space:nowrap;
+  letter-spacing:-0.04em;
+}
+.cta-title{
+  font-family:var(--font-display);
+  font-size:clamp(52px,6.5vw,88px);
+  font-weight:900;line-height:1.0;
+  letter-spacing:-0.025em;
+  margin-bottom:1.75rem;
+}
+.cta-title em{font-style:italic;color:var(--orange);}
+.cta-desc{font-size:17px;line-height:1.85;color:var(--muted);max-width:380px;margin-bottom:3rem;}
+.store-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.store-btn{
+  display:flex;align-items:center;gap:14px;
+  background:var(--ink);border-radius:14px;
+  padding:14px 22px;text-decoration:none;
+  transition:transform 0.15s,box-shadow 0.2s;
+  border:1px solid transparent;
+}
+.store-btn:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(28,25,22,0.2);}
+.store-icon{font-size:24px;}
+.store-text-sm{font-family:var(--font-mono);font-size:9px;color:rgba(247,243,236,0.5);letter-spacing:0.1em;text-transform:uppercase;}
+.store-text-lg{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--cream);letter-spacing:-0.01em;}
+
+.cta-right{display:flex;justify-content:center;align-items:center;}
+.cta-phone-wrap{animation:drift2 5s ease-in-out infinite;}
+@keyframes drift2{0%,100%{transform:rotate(-2deg);}50%{transform:translateY(-14px) rotate(-2deg);}}
+.cta-phone{
+  width:250px;
+  background:#FAF7F2;
+  border-radius:44px;
+  border:1.5px solid rgba(28,25,22,0.15);
+  overflow:hidden;
+  box-shadow:0 48px 80px rgba(28,25,22,0.2),inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.cta-notch{width:86px;height:24px;background:var(--cream2);border-radius:0 0 16px 16px;margin:0 auto;}
+.cta-screen{padding:8px 16px 24px;}
+
+/* FOOTER */
+footer{
+  padding:2.5rem 3.5rem;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-logo{
+  font-family:var(--font-display);font-size:22px;font-weight:700;font-style:italic;
+  color:var(--ink);
+}
+.footer-logo span{color:var(--orange);}
+.footer-copy{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.06em;}
+.footer-links{display:flex;gap:2.5rem;list-style:none;}
+.footer-links a{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-decoration:none;letter-spacing:0.06em;transition:color 0.2s;}
+.footer-links a:hover{color:var(--orange);}
+
+/* Reveal */
+.fade-up{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+.fade-up:nth-child(2){transition-delay:0.1s;}
+.fade-up:nth-child(3){transition-delay:0.2s;}
+
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .hero{grid-template-columns:1fr;padding:7rem 1.5rem 4rem;}
+  .phone-bg{display:none;}
+  .screens-grid,.reviews-grid{grid-template-columns:1fr;}
+  .philosophy-section{grid-template-columns:1fr;gap:3rem;}
+  .cta-section{grid-template-columns:1fr;}
+  .cta-right{display:none;}
+  .section,.reviews-section,.philosophy-section,.cta-section{padding:4rem 1.5rem;}
+  footer{flex-direction:column;gap:1.5rem;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo"><em>Flo<span>.</span></em></a>
+  <ul class="nav-links">
+    <li><a href="#screens">Screens</a></li>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#download">Download</a></li>
+    <li><a href="#" class="nav-cta">Get Flo free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-circle"></div>
+  <div class="hero-circle2"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">Deep work timer — iOS &amp; Android</div>
+    <h1 class="hero-title">
+      Find your<br/>
+      <em>flow state.</em><br/>
+      Keep it.
+    </h1>
+    <p class="hero-desc">Most focus apps distract you with features. Flo doesn't. Set a session, work, done. That's it.</p>
+    <div class="hero-actions">
+      <a href="#download" class="btn-orange">Download free</a>
+      <a href="#screens" class="btn-text">See the app →</a>
+    </div>
+    <div class="hero-footnote">
+      <div>
+        <div class="fn-num">120K</div>
+        <div class="fn-label">Active users</div>
+      </div>
+      <div>
+        <div class="fn-num">4.8★</div>
+        <div class="fn-label">App Store</div>
+      </div>
+      <div>
+        <div class="fn-num">6.2M+</div>
+        <div class="fn-label">Hours focused</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="phone-bg">
+      <div class="phone-bg-notch"></div>
+      <div class="phone-bg-screen">
+        <div style="font-family:'Playfair Display',serif;font-size:12px;font-weight:700;font-style:italic;color:#1C1916;margin-bottom:10px;">This week</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#8C8075;width:16px;">M</div>
+            <div style="flex:1;height:6px;background:#EDE8DF;border-radius:3px;overflow:hidden;"><div style="width:80%;height:100%;background:#E85D26;border-radius:3px;"></div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">4h</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#8C8075;width:16px;">T</div>
+            <div style="flex:1;height:6px;background:#EDE8DF;border-radius:3px;overflow:hidden;"><div style="width:60%;height:100%;background:#E85D26;border-radius:3px;"></div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">3h</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#8C8075;width:16px;">W</div>
+            <div style="flex:1;height:6px;background:#EDE8DF;border-radius:3px;overflow:hidden;"><div style="width:100%;height:100%;background:#E85D26;border-radius:3px;"></div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">5h</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#8C8075;width:16px;">T</div>
+            <div style="flex:1;height:6px;background:#EDE8DF;border-radius:3px;overflow:hidden;"><div style="width:50%;height:100%;background:#E85D26;border-radius:3px;"></div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">2.5h</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;background:#EDE8DF;border-radius:8px;padding:8px;text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#1C1916;">14.5h</div>
+          <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;letter-spacing:0.08em;">THIS WEEK</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-scene">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="app-status">
+            <div class="app-time-small">09:42 AM</div>
+            <div style="width:28px;height:28px;background:var(--orange-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;">☰</div>
+          </div>
+
+          <div class="session-label">Deep work session</div>
+
+          <div class="timer-ring-wrap">
+            <svg viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#EDE8DF" stroke-width="8"/>
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#E85D26" stroke-width="8"
+                stroke-dasharray="364" stroke-dashoffset="91"
+                stroke-linecap="round"
+                transform="rotate(-90 70 70)"/>
+            </svg>
+            <div class="timer-center">
+              <div class="timer-num">18:32</div>
+              <div class="timer-sub">remaining</div>
+            </div>
+          </div>
+
+          <div class="session-type">
+            <div class="session-type-label">Design work</div>
+            <div class="session-type-badge">● Active</div>
+          </div>
+
+          <div class="app-btn-row">
+            <div class="app-btn primary">Pause</div>
+            <div class="app-btn secondary">End early</div>
+          </div>
+
+          <div class="recent-sessions">
+            <div class="rs-label">Recent sessions</div>
+            <div class="rs-row">
+              <div class="rs-title">Writing — yesterday</div>
+              <div class="rs-dur">52 min</div>
+            </div>
+            <div class="rs-row">
+              <div class="rs-title">Design — Mon</div>
+              <div class="rs-dur">1h 20m</div>
+            </div>
+            <div class="rs-row">
+              <div class="rs-title">Research — Mon</div>
+              <div class="rs-dur">38 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Focus <span>·</span></span>
+    <span class="marquee-item">Presence <span>·</span></span>
+    <span class="marquee-item">Deep work <span>·</span></span>
+    <span class="marquee-item">Clarity <span>·</span></span>
+    <span class="marquee-item">Flow state <span>·</span></span>
+    <span class="marquee-item">Stillness <span>·</span></span>
+    <span class="marquee-item">Focus <span>·</span></span>
+    <span class="marquee-item">Presence <span>·</span></span>
+    <span class="marquee-item">Deep work <span>·</span></span>
+    <span class="marquee-item">Clarity <span>·</span></span>
+    <span class="marquee-item">Flow state <span>·</span></span>
+    <span class="marquee-item">Stillness <span>·</span></span>
+  </div>
+</div>
+
+<!-- SCREENS -->
+<section class="section" id="screens">
+  <div class="section-tag fade-up">App screens</div>
+  <h2 class="section-title fade-up">Three screens.<br/><em>That's all.</em></h2>
+  <div class="screens-grid">
+    <div class="screen-card fade-up">
+      <div class="screen-preview">
+        <div class="card-phone">
+          <div class="card-notch"></div>
+          <div class="card-screen">
+            <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">Timer</div>
+            <div style="display:flex;justify-content:center;margin-bottom:8px;">
+              <svg viewBox="0 0 80 80" width="80" height="80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#EDE8DF" stroke-width="5"/>
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#E85D26" stroke-width="5"
+                  stroke-dasharray="201" stroke-dashoffset="50"
+                  stroke-linecap="round" transform="rotate(-90 40 40)"/>
+              </svg>
+            </div>
+            <div style="text-align:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#1C1916;margin-top:-52px;line-height:1;">18:32</div>
+            <div style="text-align:center;font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;margin-top:24px;margin-bottom:8px;">remaining</div>
+            <div style="background:#E85D26;border-radius:6px;padding:5px;text-align:center;">
+              <div style="font-family:'DM Mono',monospace;font-size:8px;color:#fff;letter-spacing:0.08em;">PAUSE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-info">
+        <div class="screen-name">The <em>Timer</em></div>
+        <div class="screen-desc">Start a session, watch the ring fill. Nothing else on screen. Zero distractions by design.</div>
+      </div>
+    </div>
+
+    <div class="screen-card fade-up">
+      <div class="screen-preview" style="background:#E8E3DA;">
+        <div class="card-phone">
+          <div class="card-notch"></div>
+          <div class="card-screen">
+            <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">History</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="background:#EDE8DF;border-radius:5px;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:8px;color:#1C1916;">Design work</div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#E85D26;">52m</div>
+              </div>
+              <div style="background:#EDE8DF;border-radius:5px;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:8px;color:#1C1916;">Research</div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#E85D26;">1h 20m</div>
+              </div>
+              <div style="background:#EDE8DF;border-radius:5px;padding:5px 7px;display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:8px;color:#1C1916;">Writing</div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#E85D26;">38m</div>
+              </div>
+              <div style="background:#FAF7F2;border-radius:5px;padding:5px 7px;text-align:center;border:1px solid rgba(28,25,22,0.08);">
+                <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#1C1916;">2h 50m</div>
+                <div style="font-family:'DM Mono',monospace;font-size:6px;color:#8C8075;letter-spacing:0.06em;">TODAY TOTAL</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-info">
+        <div class="screen-name">Your <em>History</em></div>
+        <div class="screen-desc">Every session logged. See what you worked on, how long, and when. Your focus, receipted.</div>
+      </div>
+    </div>
+
+    <div class="screen-card fade-up">
+      <div class="screen-preview" style="background:#DDD8CE;">
+        <div class="card-phone">
+          <div class="card-notch"></div>
+          <div class="card-screen">
+            <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Settings</div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="background:#EDE8DF;border-radius:6px;padding:7px 8px;">
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;margin-bottom:3px;">SESSION LENGTH</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:9px;color:#1C1916;">25 minutes</div>
+                  <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">›</div>
+                </div>
+              </div>
+              <div style="background:#EDE8DF;border-radius:6px;padding:7px 8px;">
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;margin-bottom:3px;">BREAK LENGTH</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:9px;color:#1C1916;">5 minutes</div>
+                  <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;">›</div>
+                </div>
+              </div>
+              <div style="background:#EDE8DF;border-radius:6px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:9px;color:#1C1916;">Do not disturb</div>
+                <div style="width:24px;height:12px;background:#E85D26;border-radius:6px;position:relative;"><div style="width:10px;height:10px;background:#fff;border-radius:50%;position:absolute;right:1px;top:1px;"></div></div>
+              </div>
+              <div style="background:#EDE8DF;border-radius:6px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:9px;color:#1C1916;">Ambient sound</div>
+                <div style="width:24px;height:12px;background:#EDE8DF;border-radius:6px;border:1px solid rgba(28,25,22,0.15);position:relative;"><div style="width:10px;height:10px;background:#8C8075;border-radius:50%;position:absolute;left:1px;top:1px;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-info">
+        <div class="screen-name"><em>Settings</em></div>
+        <div class="screen-desc">Session length, break time, do not disturb. Five things max. By choice, not limitation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy-section" id="philosophy">
+  <div class="philosophy-left fade-up">
+    <div class="section-tag">Our thinking</div>
+    <h2 class="section-title">Built on<br/>one <em>belief.</em></h2>
+  </div>
+  <div class="philosophy-right">
+    <ul class="philosophy-list">
+      <li class="philosophy-item fade-up">
+        <div class="ph-num">01</div>
+        <div>
+          <div class="ph-title">Fewer features, deeper focus</div>
+          <div class="ph-desc">Every feature we removed was a decision. Notifications, streaks, leaderboards — gone. Your attention is the point, not our retention metrics.</div>
+        </div>
+      </li>
+      <li class="philosophy-item fade-up">
+        <div class="ph-num">02</div>
+        <div>
+          <div class="ph-title">Time is honest data</div>
+          <div class="ph-desc">We don't estimate, predict, or gamify your work. We just log when you started and stopped. The numbers are yours to interpret.</div>
+        </div>
+      </li>
+      <li class="philosophy-item fade-up">
+        <div class="ph-num">03</div>
+        <div>
+          <div class="ph-title">Good design disappears</div>
+          <div class="ph-desc">If you're noticing the app during a session, we've failed. Flo should feel invisible — just you and your work.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+  <div class="section-tag fade-up">From users</div>
+  <h2 class="section-title fade-up">They found<br/>their <em>flow.</em></h2>
+  <div class="reviews-grid">
+    <div class="review-card fade-up">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">I've tried every focus app. Flo is the first one I forgot was there. That's exactly the point.</p>
+      <div class="review-author">
+        <div class="review-avatar" style="background:#E85D26;">KP</div>
+        <div>
+          <div class="review-name">Kavya Pillai</div>
+          <div class="review-role">UX Designer, Bangalore</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card fade-up">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Deleted Forest, Focusmate, and three others. This is all I needed. Simple and it actually works.</p>
+      <div class="review-author">
+        <div class="review-avatar" style="background:#1C1916;">NJ</div>
+        <div>
+          <div class="review-name">Nikhil Joshi</div>
+          <div class="review-role">Freelance Writer</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card fade-up">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">The timer ring is meditative. I actually look forward to starting sessions now. Didn't expect that.</p>
+      <div class="review-author">
+        <div class="review-avatar" style="background:#8C8075;">RM</div>
+        <div>
+          <div class="review-name">Riya Menon</div>
+          <div class="review-role">Product Manager, Mumbai</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD CTA -->
+<section class="cta-section" id="download">
+  <div class="cta-bg-text">Flo</div>
+  <div class="cta-left">
+    <div class="section-tag">Download</div>
+    <h2 class="cta-title">Start your<br/>first <em>session</em><br/>today.</h2>
+    <p class="cta-desc">Free forever for solo use. No account, no subscription, no catch. Just open the app and work.</p>
+    <div class="store-btns">
+      <a href="#" class="store-btn">
+        <div class="store-icon">🍎</div>
+        <div>
+          <div class="store-text-sm">Download on the</div>
+          <div class="store-text-lg">App Store</div>
+        </div>
+      </a>
+      <a href="#" class="store-btn">
+        <div class="store-icon">▶</div>
+        <div>
+          <div class="store-text-sm">Get it on</div>
+          <div class="store-text-lg">Google Play</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  <div class="cta-right">
+    <div class="cta-phone-wrap">
+      <div class="cta-phone">
+        <div class="cta-notch"></div>
+        <div class="cta-screen">
+          <div style="text-align:center;padding:12px 0 10px;">
+            <div style="font-family:'DM Mono',monospace;font-size:9px;color:#8C8075;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">Your week in focus</div>
+            <div style="display:flex;align-items:flex-end;justify-content:center;gap:6px;height:80px;margin-bottom:12px;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:18px;background:#E85D26;border-radius:3px 3px 0 0;height:60px;"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;">M</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:18px;background:#E85D26;border-radius:3px 3px 0 0;height:45px;opacity:0.7;"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;">T</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:18px;background:#E85D26;border-radius:3px 3px 0 0;height:75px;"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;">W</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:18px;background:#E85D26;border-radius:3px 3px 0 0;height:38px;opacity:0.6;"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#8C8075;">T</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <div style="width:18px;background:#EDE8DF;border-radius:3px 3px 0 0;height:20px;border:1px dashed rgba(232,93,38,0.3);"></div>
+                <div style="font-family:'DM Mono',monospace;font-size:7px;color:#E85D26;">F</div>
+              </div>
+            </div>
+            <div style="background:#EDE8DF;border-radius:12px;padding:12px;margin:0 4px;">
+              <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#1C1916;line-height:1;">14.5h</div>
+              <div style="font-family:'DM Mono',monospace;font-size:8px;color:#8C8075;letter-spacing:0.08em;margin-top:4px;">FOCUSED THIS WEEK</div>
+              <div style="margin-top:10px;height:4px;background:#E4DDD1;border-radius:2px;overflow:hidden;">
+                <div style="width:72%;height:100%;background:#E85D26;border-radius:2px;"></div>
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:8px;color:#E85D26;margin-top:4px;text-align:right;">72% of goal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><em>Flo<span>.</span></em></div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Support</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 Flo. All rights reserved.</div>
+</footer>
+
+<script>
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+let mx=0,my=0,cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animate(){
+  cx+=(mx-cx)*0.18; cy+=(my-cy)*0.18;
+  rx+=(mx-rx)*0.08; ry+=(my-ry)*0.08;
+  cursor.style.left=cx+'px'; cursor.style.top=cy+'px';
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animate);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.classList.add('big');ring.classList.add('big');});
+  el.addEventListener('mouseleave',()=>{cursor.classList.remove('big');ring.classList.remove('big');});
+});
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
